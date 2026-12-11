@@ -6,8 +6,8 @@
 # Keep in sync with the `go` directive in go.mod; `mise run go-version-check` enforces it.
 go = "1.26.2"
 node = "lts"
-# Pin aligns with homebrew_casks `binary:`; bump past 2.12.6 then switch to `binaries:` in .goreleaser.yaml per upstream.
-goreleaser = "2.12.2"
+# 2.19+ needed for homebrew_casks `hooks.*.install_steps` (Homebrew deprecated Ruby `postflight`).
+goreleaser = "2.20.6"
 "pipx:pre-commit" = "latest"
 # Must be a release built against the pinned Go above; a linter built with an older
 # Go panics on packages compiled by a newer one ("file requires newer Go version").
