@@ -1,15 +1,21 @@
 # Triage Labels
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
+The engineering skills use five canonical triage roles as GitHub issue
+labels. The first four belong to the `triage` group, while `wontfix` is an
+`outcome`-group label that triage sets when closing an issue as not planned.
 
-| Label in mattpocock/skills | Label in our tracker | Meaning                                  |
-| -------------------------- | -------------------- | ---------------------------------------- |
-| `needs-triage`             | `needs-triage`       | Maintainer needs to evaluate this issue  |
-| `needs-info`               | `needs-info`         | Waiting on reporter for more information |
-| `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
-| `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
-| `wontfix`                  | `wontfix`            | Will not be actioned                     |
+Follow
+[Triage an issue](https://github.com/flyingnobita/dotfiles/blob/main/llm-common/PROJECT_MANAGEMENT.md#triage-an-issue)
+(private repository; deployed copy at `~/llm-common/PROJECT_MANAGEMENT.md`) for
+the full type, priority, size and state-to-`status:` rules. However,
+`flyingnobita/llml` has no Kaneo board and none of the `status:`, `priority:`,
+`size:`, `chore` or `needs-info` labels: apply only labels that already exist
+in this repository, and do not create new labels.
 
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
-
-Edit the right-hand column to match whatever vocabulary you actually use.
+| Canonical role    | GitHub label      | Group     | Meaning                                    |
+| ----------------- | ----------------- | --------- | ------------------------------------------ |
+| `needs-triage`    | `needs-triage`    | `triage`  | Needs maintainer evaluation                |
+| `needs-info`      | (none)            | `triage`  | Needs more information (label not in repo) |
+| `ready-for-agent` | `ready-for-agent` | `triage`  | Ready for an agent                         |
+| `ready-for-human` | `ready-for-human` | `triage`  | Needs human implementation                 |
+| `wontfix`         | `wontfix`         | `outcome` | Will not be actioned                       |
