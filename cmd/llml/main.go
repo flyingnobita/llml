@@ -232,14 +232,25 @@ func (c cli) parseImportArgs(args []string) (importOpts, error) {
 	activate := fs.Bool("activate", false, "set imported profile as active for the target model")
 	rescan := fs.Bool("rescan", false, "force fresh model discovery before picker")
 	yes := fs.Bool("yes", false, "skip confirmation prompt")
-	if err := fs.Parse(args); err != nil {
-		return importOpts{}, err
+	// flag stops at the first positional, so parse again past each one: options
+	// may come before or after the source.
+	src := ""
+	for {
+		if err := fs.Parse(args); err != nil {
+			return importOpts{}, err
+		}
+		if fs.NArg() == 0 {
+			break
+		}
+		if src == "" {
+			src = fs.Arg(0)
+		}
+		args = fs.Args()[1:]
 	}
-	if fs.NArg() < 1 {
+	if src == "" {
 		fs.Usage()
 		return importOpts{}, errors.New("import: a source file or https:// URL is required")
 	}
-	src := fs.Arg(0)
 	return importOpts{
 		target:   *target,
 		dryRun:   *dryRun,
