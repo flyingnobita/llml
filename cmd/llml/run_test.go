@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/flyingnobita/llml/internal/buildinfo"
+
+	"github.com/flyingnobita/llml/internal/profiles"
 )
 
 // runCLI drives run with fake streams and returns the exit code plus what each
@@ -104,6 +106,57 @@ args = ["--ctx-size 4096"]
 	}
 	if _, err := os.Stat(modelParamsPath(t)); err == nil {
 		t.Error("--dry-run must not write model-params.json")
+	}
+}
+
+// Options must work on either side of the source: published commands put
+// --activate after the URL.
+func TestRun_importOptionsWorkBeforeOrAfterSource(t *testing.T) {
+	for _, order := range []string{"before", "after", "both sides"} {
+		t.Run(order, func(t *testing.T) {
+			dir := setupConfigDir(t)
+			src := filepath.Join(dir, "p.toml")
+			if err := os.WriteFile(src, []byte(`schema_version = 3
+
+[[profiles]]
+name = "cuda-fast"
+backend = "llama"
+args = ["--ctx-size 4096"]
+`), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			target := filepath.Join(dir, "a.gguf")
+			withSource := func(opts ...string) []string {
+				switch order {
+				case "before":
+					return append(append([]string{"import"}, opts...), src)
+				case "after":
+					return append([]string{"import", src}, opts...)
+				default:
+					return append([]string{"import", opts[0], src}, opts[1:]...)
+				}
+			}
+
+			code, out, errOut := runCLI(t, withSource("--target="+target, "--dry-run")...)
+			if code != 0 || !strings.Contains(out, "cuda-fast") {
+				t.Fatalf("dry run: exit %d, stdout %q, stderr %q", code, out, errOut)
+			}
+			if _, err := os.Stat(modelParamsPath(t)); err == nil {
+				t.Fatal("--dry-run must not write model-params.json")
+			}
+
+			code, _, errOut = runCLI(t, withSource("--target="+target, "--activate")...)
+			if code != 0 {
+				t.Fatalf("activate: exit %d, stderr %q", code, errOut)
+			}
+			entry, err := profiles.LoadEntry(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := entry.Profiles[entry.ActiveIndex].Name; got != "cuda-fast" {
+				t.Errorf("active profile = %q, want cuda-fast", got)
+			}
+		})
 	}
 }
 
